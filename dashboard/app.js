@@ -236,6 +236,34 @@
     );
   }
 
+  function moversPanel() {
+    var grown = DATA.rows.filter(function (r) { return r.change_7d !== null && r.change_7d !== undefined; })
+      .slice().sort(function (a, b) { return b.change_7d - a.change_7d; }).slice(0, 5);
+    var biggest = DATA.rows.slice().sort(function (a, b) { return b.tvl_usd - a.tvl_usd; }).slice(0, 5);
+    function moverList(title, list, valueOf) {
+      var items = list.map(function (r) {
+        return el('li', null,
+          el('button', { type: 'button', class: 'mover', onclick: function () { openDetail(r.slug); } },
+            el('span', { class: 'mover-rank', text: '#' + r.rank }),
+            el('span', { class: 'mover-name' }, el('b', { text: r.name }), el('span', { class: 'sub', text: r.category || 'Other' })),
+            el('b', { class: 'num', text: valueOf(r) })
+          )
+        );
+      });
+      return el('div', { class: 'movers-col' }, el('h3', { text: title }), el('ol', { class: 'movers' }, items));
+    }
+    return el('section', { class: 'panel movers-panel' },
+      el('div', { class: 'cats-head' },
+        el('h2', { text: 'Movers this week' }),
+        el('span', { class: 'sub', text: 'Seven-day TVL change is a snapshot figure, not a prediction: fast growth can mean inflows, a re-price or a data revision.' })
+      ),
+      el('div', { class: 'movers-grid' },
+        moverList('Fastest growing by 7d TVL', grown, function (r) { return fmtPct(r.change_7d); }),
+        moverList('Largest by TVL', biggest, function (r) { return fmtUsd(r.tvl_usd); })
+      )
+    );
+  }
+
   function boardTable() {
     var list = sortedRows(rows());
     if (list.length === 0) {
@@ -440,7 +468,7 @@
     shell.appendChild(header());
     shell.appendChild(lede());
     shell.appendChild(controls());
-    if (state.tab === 'pre-token') { shell.appendChild(categoryPanel()); shell.appendChild(boardTable()); }
+    if (state.tab === 'pre-token') { shell.appendChild(categoryPanel()); shell.appendChild(moversPanel()); shell.appendChild(boardTable()); }
     else if (state.tab === 'live') shell.appendChild(liveTable());
     else shell.appendChild(modelPanel());
     if (state.tab === 'pre-token') shell.appendChild(modelPanel());

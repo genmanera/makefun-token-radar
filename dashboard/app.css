@@ -110,6 +110,22 @@ tbody tr[data-selected="true"] { background: rgba(245, 165, 36, 0.09); }
 .tag.dim::before { background: var(--faint); }
 .badge-wl { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: rgba(245, 165, 36, 0.16); color: var(--accent); font-size: 11px; font-weight: 600; font-family: var(--font-num); vertical-align: 1px; }
 
+.movers-panel { margin-bottom: var(--step-4); padding: var(--step-4) var(--step-5); display: grid; gap: var(--step-3); }
+.movers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--step-5); }
+.movers-col h3 { margin-bottom: var(--step-2); font-size: 15px; }
+.movers { margin: 0; padding: 0; list-style: none; display: grid; }
+.movers li { border-top: 1px solid var(--border); }
+.movers li:first-child { border-top: 0; }
+.mover {
+  display: flex; align-items: center; gap: var(--step-3); width: 100%; text-align: left;
+  padding: var(--step-2) 0; background: none; border: 0; color: var(--ink);
+}
+.mover:hover .mover-name b { color: var(--accent); }
+.mover-rank { font-family: var(--font-num); color: var(--faint); font-size: 12px; width: 32px; flex: none; }
+.mover-name { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.mover-name b { font-weight: 600; overflow-wrap: anywhere; }
+.mover .num { color: var(--accent); }
+
 .cats { margin-bottom: var(--step-4); padding: var(--step-4) var(--step-5); display: grid; gap: var(--step-3); }
 .cats-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--step-4); flex-wrap: wrap; }
 .cats-head h2 { font-size: 17px; }
