@@ -208,6 +208,34 @@
     );
   }
 
+  function categoryPanel() {
+    var byCat = {};
+    rows().forEach(function (r) {
+      var key = r.category || 'Other';
+      var c = byCat[key] || (byCat[key] = { count: 0, total: 0, top: null });
+      c.count++;
+      c.total += r.implied_value_usd;
+      if (!c.top || r.implied_value_usd > c.top.implied_value_usd) c.top = r;
+    });
+    var cats = Object.keys(byCat).map(function (k) { return { name: k, count: byCat[k].count, total: byCat[k].total, top: byCat[k].top }; });
+    cats.sort(function (a, b) { return b.total - a.total || (a.name < b.name ? -1 : 1); });
+    if (cats.length === 0) return null;
+    var cards = cats.slice(0, 8).map(function (c) {
+      return el('button', { type: 'button', class: 'cat-card', onclick: function () { state.category = c.name; writeHash(); render(); } },
+        el('span', { class: 'cat-name', text: c.name }),
+        el('b', { class: 'num', text: fmtUsd(c.total) }),
+        el('span', { class: 'sub', text: c.count + (c.count === 1 ? ' protocol' : ' protocols') + ' · top: ' + (c.top ? c.top.name : 'n/a') })
+      );
+    });
+    return el('section', { class: 'panel cats' },
+      el('div', { class: 'cats-head' },
+        el('h2', { text: 'Where the value sits' }),
+        el('span', { class: 'sub', text: 'Implied value by category, for the rows shown. Select a card to filter the board to it.' })
+      ),
+      el('div', { class: 'cats-grid' }, cards)
+    );
+  }
+
   function boardTable() {
     var list = sortedRows(rows());
     if (list.length === 0) {
@@ -412,7 +440,7 @@
     shell.appendChild(header());
     shell.appendChild(lede());
     shell.appendChild(controls());
-    if (state.tab === 'pre-token') shell.appendChild(boardTable());
+    if (state.tab === 'pre-token') { shell.appendChild(categoryPanel()); shell.appendChild(boardTable()); }
     else if (state.tab === 'live') shell.appendChild(liveTable());
     else shell.appendChild(modelPanel());
     if (state.tab === 'pre-token') shell.appendChild(modelPanel());
